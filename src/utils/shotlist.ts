@@ -45,11 +45,29 @@ export function parseShotList (input: string): Shot[] {
   })
 
   let currentShot: Shot | null = null
+  let openQuote: string[] | null = null
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
 
     if (!line) continue
+
+    if (openQuote && currentShot && !shotRegex.test(line)) {
+      if (line.endsWith('"')) {
+        openQuote.push(line.slice(0, -1).trim())
+        currentShot.citations.push({ text: openQuote.filter(Boolean).join('\n') })
+        openQuote = null
+      } else {
+        openQuote.push(line)
+      }
+      continue
+    }
+    openQuote = null
+
+    if (currentShot && line.startsWith('"') && (line.length === 1 || !line.endsWith('"'))) {
+      openQuote = [line.slice(1).trim()]
+      continue
+    }
 
     const matchSoundbite = line.match(soundbiteRegex)
     if (matchSoundbite) {

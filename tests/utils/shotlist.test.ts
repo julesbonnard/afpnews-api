@@ -108,4 +108,27 @@ describe('parseShotList', () => {
   it('returns an empty array for empty input', () => {
     expect(parseShotList('')).toEqual([])
   })
+
+  it('collects a quote spanning several paragraphs', () => {
+    const input = [
+      '1. 00:05-00:24 SONORE 1 - Donald Trump, président américain (homme, anglais, 19 sec) : ',
+      '"(À propos du F-16)',
+      '',
+      'Oui, le pilote va bien. En excellente forme, en fait."',
+      '',
+      '"(On the F-16)',
+      '',
+      'Great shape, actually.  "',
+      '',
+      'IMAGES (00:20)',
+      '2. 00:25-00:35 Photo Donald Trump'
+    ].join('\n')
+    const shots = parseShotList(input)
+    expect(shots).toHaveLength(2)
+    expect(shots[0]?.citations).toEqual([
+      { text: '(À propos du F-16)\nOui, le pilote va bien. En excellente forme, en fait.' },
+      { text: '(On the F-16)\nGreat shape, actually.' }
+    ])
+    expect(shots[1]?.citations).toEqual([])
+  })
 })
